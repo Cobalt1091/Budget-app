@@ -1,0 +1,21 @@
+Set a limit for all categories
+
+Some categories carry over the amount left over to the next month (User specified which ones)
+
+once categories are defined, program is in 'normal' mode, lets users view balances for each category and record spending.
+OPTIONS
+  - Print balances
+  - Record purchase
+  - View archived purchases
+
+At the end of each month,
+  1. Balance resets on categories
+  2. Money carries over for specified categories
+  3. Spending records archived
+
+#TODO
+number math ???? (rounding, do ints not have zero?)
+Seperate archive by month (make a month counter)
+
+# BUGS
+cost above the limit (negative) 
