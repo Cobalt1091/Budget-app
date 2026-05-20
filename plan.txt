@@ -3,6 +3,7 @@ Set a limit for all categories
 Some categories carry over the amount left over to the next month (User specified which ones)
 
 once categories are defined, program is in 'normal' mode, lets users view balances for each category and record spending.
+
 OPTIONS
   - Print balances
   - Record purchase
@@ -14,8 +15,15 @@ At the end of each month,
   3. Spending records archived
 
 #TODO
-number math ???? (rounding, do ints not have zero?)
-Seperate archive by month (make a month counter)
+number math ???? (rounding, do ints not have zero?) DONE
+Seperate archive by month (make a month counter) DONE
+say per month on price in setup
+Multiple choice selection in record
+cancel option in record
+Edit purchases 'changep'
+Title-case for lists
+New months should be named using normal names. Like "Feburary 2025" or "December 2024"
+have a way i can check the original amounts i put into the setup. like for the stuff that carries over idk how much it carries over and stuff like that and i should know that
 
 # BUGS
 cost above the limit (negative) 

@@ -1,6 +1,7 @@
 import sqlite3
 import os
 from colorama import Fore, Style, init
+
 init(autoreset=True)
 
 # setup sqlite3
@@ -27,7 +28,7 @@ def clearterm():
 def setup():
     cursor.execute("CREATE TABLE IF NOT EXISTS category (name TEXT, amount INTEGER, value INTEGER, carry TEXT)")
     cursor.execute("CREATE TABLE IF NOT EXISTS purchases (name TEXT, category TEXT, spent INTEGER)")
-    cursor.execute("CREATE TABLE IF NOT EXISTS archive (name TEXT, category TEXT, spent INTEGER)")
+    cursor.execute("CREATE TABLE IF NOT EXISTS archive (name TEXT, category TEXT, spent INTEGER, month INTEGER)")
     connection.commit()
 
     print("Welcome to setup. First we will set your categories.")
@@ -73,24 +74,27 @@ def main():
         elif cmd.lower() == "record":
             name = input("What is the name of the purchase\n")
             category = input("What category is the purchase for\n")
-            cost = input("What is the cost of the purchase\n$")
 
             #Check if category is real
-            cursor.execute("SELECT * FROM category")
+            cursor.execute("SELECT name FROM category")
             names = [row[0] for row in cursor.fetchall()]
             if category.lower() not in names:
                 print(f"{Fore.RED}Invalid category{Style.RESET_ALL}")
             else:
-                #Update value in db
-                cursor.execute(f"SELECT value FROM category WHERE name = '{category.lower()}'")
-                output = cursor.fetchall()
-                current = output[0][0]
-                new = current - float(cost)
-                cursor.execute(f'UPDATE category SET value = {new} WHERE name = "{category.lower()}"')
+                cost = input("What is the cost of the purchase\n$")
+                if isnumber(cost) == True:
+                    #Update value in db
+                    cursor.execute(f"SELECT value FROM category WHERE name = '{category.lower()}'")
+                    output = cursor.fetchall()
+                    current = output[0][0]
+                    new = current - float(cost)
+                    cursor.execute(f'UPDATE category SET value = {new} WHERE name = "{category.lower()}"')
 
-                # Write purchases to the purrchases table
-                cursor.execute(f'INSERT INTO purchases VALUES ("{name.lower()}", "{category.lower()}", "{cost}")')
-                connection.commit()
+                    # Write purchases to the purrchases table
+                    cursor.execute(f'INSERT INTO purchases VALUES ("{name.lower()}", "{category.lower()}", "{cost}")')
+                    connection.commit()
+                else:
+                    print(f"{Fore.RED}Not a number{Style.RESET_ALL}")
         
         elif cmd.lower() == "viewp":
             cursor.execute("SELECT * FROM purchases ORDER BY category, name")
@@ -104,17 +108,25 @@ def main():
                 print(f"{name:20} {Fore.RED}${price:8.2f}{Style.RESET_ALL}")
 
         elif cmd.lower() == "viewa":
-            cursor.execute("SELECT * FROM archive ORDER BY category, name")
+            cursor.execute("SELECT * FROM archive ORDER BY month, category, name")
             rows = cursor.fetchall()
-            print("viewing ARCHIVED purchases")
-            current_category = None
-            for name, category, price in rows:
-                if category != current_category:
-                    current_category = category
+            print("Viewing ARCHIVED purchases")
+
+            currentMonth = None
+            currentCategory = None
+
+            for name, category, price, month in rows:
+                if month != currentMonth:
+                    currentMonth = month
+                    currentCategory = None
+                    print(f"\n\n===== MONTH {Fore.YELLOW}{month}{Style.RESET_ALL} =====")
+
+                if category != currentCategory:
+                    currentCategory = category
                     print(f"\n=== {Fore.CYAN}{category}{Style.RESET_ALL} ===")
 
                 print(f"{name:20} {Fore.RED}${price:8.2f}{Style.RESET_ALL}")
-                
+
         elif cmd.lower() == "debug":
             confirm = input(f"{Fore.RED}WARNING: You are entering dangerous territory! Commands entered here CAN NOT be reverted. Type 'Yes, do as I say!' to continue{Style.RESET_ALL}\n")
             if confirm == "Yes, do as I say!":
@@ -146,6 +158,18 @@ def main():
         else: print("Command not found. Try again")
 
 def newmonth():
+    cursor.execute("SELECT COUNT(*) FROM archive")
+    count = cursor.fetchall()
+    print(count[0][0])
+    if count[0][0] == 0:
+        month = 1
+    else:
+        cursor.execute("SELECT month FROM ARCHIVE")
+        months = cursor.fetchall()
+        largest = max(months)
+        print(largest)
+        month = largest[0] + 1
+
     print("Its a new month. Categories will now reset or carry over.")
     cursor.execute("SELECT * FROM category")
     row = cursor.fetchall()
@@ -160,8 +184,8 @@ def newmonth():
     cursor.execute("SELECT * FROM purchases")
     row = cursor.fetchall()
     for name, category, spent in row:
-        cursor.execute(f'INSERT INTO archive VALUES ("{name}", "{category}", "{spent}")')
-        
+        cursor.execute(f'INSERT INTO archive VALUES ("{name}", "{category}", "{spent}", {month})')
+
     cursor.execute("DELETE FROM purchases")
     connection.commit()
 
